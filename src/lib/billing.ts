@@ -30,6 +30,8 @@ export type PersonAccess = {
   superAdmin: boolean;
   preview: boolean;
   active: boolean;
+  /** True until the owner finishes the first-run introduction, or turns it on again in Settings. */
+  oobx: boolean;
   subscription: SubscriptionView | null;
 };
 
@@ -106,7 +108,7 @@ export async function touchPerson(identity: PersonIdentity, today = todayLagos()
   const email = identity.email.trim();
   const name = identity.name.trim() || email || "Member";
   const superAdmin = foundingAdmin(email);
-  const rows = await sql<{ role: string }>(
+  const rows = await sql<{ role: string; oobx_enabled: boolean }>(
     `insert into subscribers (owner, email, display_name, role)
      values ($1, $2, $3, $4)
      on conflict (owner) do update set
@@ -117,7 +119,7 @@ export async function touchPerson(identity: PersonIdentity, today = todayLagos()
          else subscribers.role
        end,
        seen_at = now()
-     returning role`,
+     returning role, oobx_enabled`,
     [owner, email, name, superAdmin ? "super_admin" : "member"],
   );
   const row = await latestSubscription(owner);
@@ -130,6 +132,7 @@ export async function touchPerson(identity: PersonIdentity, today = todayLagos()
     superAdmin: superAdmin || rows[0]?.role === "super_admin",
     preview: identity.stage === "preview",
     active: subscription?.status === "active",
+    oobx: rows[0]?.oobx_enabled !== false,
     subscription,
   };
 }

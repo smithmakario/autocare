@@ -32,6 +32,7 @@ export type WorkView = {
   performedOn: string;
   odometerKm: number | null;
   shop: string;
+  garageId: string | null;
   laborKobo: number;
   paidKobo: number;
   notes: string;

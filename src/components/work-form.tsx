@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { saveWork } from "@/lib/actions";
 import { Field, FormError } from "@/components/field";
@@ -29,6 +30,7 @@ export type WorkInitial = {
   performedOn: string;
   odometerKm: number | null;
   shop: string;
+  garageId: string | null;
   laborKobo: number;
   paidKobo: number;
   notes: string;
@@ -50,13 +52,20 @@ export function WorkForm({
   vehicleTitle,
   today,
   initial,
+  garages = [],
+  defaultGarageId = "",
+  triggerLabel,
 }: {
   vehicleId: string;
   vehicleTitle: string;
   today: string;
   initial?: WorkInitial;
+  garages?: Array<{ id: string; name: string }>;
+  defaultGarageId?: string;
+  triggerLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [garageId, setGarageId] = useState(initial?.garageId ?? defaultGarageId);
   const [kind, setKind] = useState<WorkKind>(initial?.kind ?? "service");
   const [parts, setParts] = useState<PartDraft[]>(initial?.parts.length ? initial.parts : [blankPart()]);
   const [labor, setLabor] = useState(initial ? formatNairaInput(initial.laborKobo) : "");
@@ -71,6 +80,7 @@ export function WorkForm({
   }, [labor, parts]);
 
   function reset() {
+    setGarageId(initial?.garageId ?? defaultGarageId);
     setKind(initial?.kind ?? "service");
     setParts(initial?.parts.length ? initial.parts.map((part) => ({ ...part })) : [blankPart()]);
     setLabor(initial ? formatNairaInput(initial.laborKobo) : "");
@@ -94,7 +104,7 @@ export function WorkForm({
           initial ? "h-11" : "h-11 px-3.5",
         )}
       >
-        {initial ? "Edit" : "Log work"}
+        {triggerLabel ?? (initial ? "Edit" : "Log work")}
       </DialogTrigger>
       <DialogContent className="max-h-[min(92dvh,900px)] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
@@ -176,9 +186,32 @@ export function WorkForm({
               />
             </Field>
           </div>
-          <Field label="Workshop" htmlFor={`shop-${initial?.id ?? "new"}`}>
-            <Input id={`shop-${initial?.id ?? "new"}`} name="shop" className="h-10" maxLength={120} defaultValue={initial?.shop ?? ""} />
+          <Field label="Garage" htmlFor={`garage-${initial?.id ?? vehicleId}`} hint="The workshop doing this job.">
+            {garages.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Add a garage first, then bring this car in.{" "}
+                <Link href="/garages" className="font-medium text-primary">
+                  Your garages
+                </Link>
+              </p>
+            ) : (
+              <select
+                id={`garage-${initial?.id ?? vehicleId}`}
+                name="garageId"
+                value={garageId ?? ""}
+                onChange={(event) => setGarageId(event.target.value)}
+                className="h-11 w-full rounded-lg border bg-card px-3 text-base"
+              >
+                <option value="">Choose a garage</option>
+                {garages.map((garage) => (
+                  <option key={garage.id} value={garage.id}>
+                    {garage.name}
+                  </option>
+                ))}
+              </select>
+            )}
           </Field>
+          <input type="hidden" name="shop" value={garages.find((garage) => garage.id === garageId)?.name ?? initial?.shop ?? ""} />
           <div className="rounded-xl border bg-muted/40 p-3">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium">Parts changed</p>

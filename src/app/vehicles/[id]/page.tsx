@@ -13,6 +13,7 @@ import { WorkForm } from "@/components/work-form";
 import { deleteVehicle, deleteWork } from "@/lib/actions";
 import { formatDate, formatKm, formatNaira, formatNairaInput, formatQuantity } from "@/lib/format";
 import { WORK_KIND_LABEL, type WorkView } from "@/lib/models";
+import { listGarages } from "@/lib/places";
 import { isUuid } from "@/lib/validate";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +34,10 @@ async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
   const { garage } = result;
   const year = garage.today.slice(0, 4);
   const vehicles = garage.vehicles.map((item) => ({ id: item.id, title: item.title }));
+  const garages = (await listGarages(result.access.owner)).map((garagePlace) => ({
+    id: garagePlace.id,
+    name: garagePlace.name,
+  }));
 
   return (
     <div className="flex flex-col gap-8">
@@ -60,7 +65,7 @@ async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <WorkForm vehicleId={vehicle.id} vehicleTitle={vehicle.title} today={garage.today} />
+          <WorkForm vehicleId={vehicle.id} vehicleTitle={vehicle.title} today={garage.today} garages={garages} />
           <VehicleForm
             initial={{
               id: vehicle.id,
@@ -136,7 +141,7 @@ async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
           <ol className="mt-2 divide-y border-y">
             {vehicle.works.map((work) => (
               <li key={work.id} id={`work-${work.id}`} className="scroll-mt-24 py-5">
-                <WorkEntry work={work} vehicleTitle={vehicle.title} today={garage.today} />
+                <WorkEntry work={work} vehicleTitle={vehicle.title} today={garage.today} garages={garages} />
               </li>
             ))}
           </ol>
@@ -161,10 +166,12 @@ function WorkEntry({
   work,
   vehicleTitle,
   today,
+  garages,
 }: {
   work: WorkView;
   vehicleTitle: string;
   today: string;
+  garages: Array<{ id: string; name: string }>;
 }) {
   const partsTotal = work.parts.reduce((sum, part) => sum + part.amountKobo, 0);
   return (
@@ -222,6 +229,7 @@ function WorkEntry({
             performedOn: work.performedOn,
             odometerKm: work.odometerKm,
             shop: work.shop,
+            garageId: work.garageId,
             laborKobo: work.laborKobo,
             paidKobo: work.paidKobo,
             notes: work.notes,
@@ -233,6 +241,7 @@ function WorkEntry({
               amount: formatNairaInput(part.amountKobo),
             })),
           }}
+          garages={garages}
         />
         <DeleteButton
           action={deleteWork}

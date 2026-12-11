@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
+import { OobxFrame } from "@/components/oobx-frame";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -39,11 +41,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </p>
               <p className="truncate font-heading text-xl leading-none tracking-tight md:text-3xl">Bay Ledger</p>
             </Link>
-            <Suspense fallback={<div className="hidden h-10 w-64 rounded-lg bg-muted md:block" />}>
-              <div className="hidden md:block">
-                <AppNav placement="header" />
-              </div>
-            </Suspense>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/settings"
+                aria-label="Settings"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium hover:bg-muted"
+              >
+                <Settings className="size-5" aria-hidden />
+                <span className="hidden sm:inline">Settings</span>
+              </Link>
+              <Suspense fallback={<div className="hidden h-10 w-64 rounded-lg bg-muted md:block" />}>
+                <div className="hidden md:block">
+                  <AppNav placement="header" />
+                </div>
+              </Suspense>
+            </div>
           </header>
           <main className="flex-1 pt-4 md:pt-0">{children}</main>
           <footer className="mt-10 border-t pt-4 text-xs leading-relaxed text-muted-foreground md:mt-16">
@@ -53,6 +65,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <Suspense fallback={null}>
           <AppNav placement="bar" />
+        </Suspense>
+        <Suspense fallback={null}>
+          <OobxFrame />
         </Suspense>
       </body>
     </html>

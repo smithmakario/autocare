@@ -3,7 +3,8 @@ import { readSession } from "@/lib/session";
 
 function itemsFor(session: Awaited<ReturnType<typeof readSession>>): NavItem[] {
   const items: NavItem[] = [
-    { href: "/", label: "Garage", icon: "garage" },
+    { href: "/", label: "Cars", icon: "garage" },
+    { href: "/garages", label: "Garages", icon: "garages" },
     { href: "/licences", label: "Licences", icon: "licences" },
   ];
   if (session.state === "person") {

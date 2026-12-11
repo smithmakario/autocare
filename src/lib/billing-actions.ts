@@ -4,6 +4,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { IdentityError } from "../../cursor/identity";
 import { foundingAdmin, recordAnnual, revokePlan, setAdmin, subscriberEmail } from "@/lib/billing";
 import { assertWriteAllowed, WriteRefused } from "@/lib/csrf";
+import { sql } from "@/lib/db";
 import { readSession, sameStage } from "@/lib/session";
 import type { ActionResult } from "@/lib/actions";
 
@@ -29,6 +30,25 @@ async function adminOwner(formData: FormData): Promise<{ actor: string; owner: s
     return { error: "That member is not in this studio." };
   }
   return { actor: session.access.owner, owner };
+}
+
+export async function setOobx(formData: FormData): Promise<ActionResult> {
+  try {
+    await assertWriteAllowed();
+    const session = await readSession();
+    if (session.state !== "person") return { ok: false, error: "Sign in to change settings." };
+    const enabled = formData.get("enabled") === "1";
+    const next = formData.get("next");
+    const afterOff = next === "/" || next === "/garages" ? next : "/settings";
+    await sql(`update subscribers set oobx_enabled = $2 where owner = $1`, [session.access.owner, enabled]);
+    revalidatePath("/", "layout");
+    refresh();
+    return { ok: true, redirectTo: enabled ? "/" : afterOff };
+  } catch (error) {
+    if (error instanceof WriteRefused) return { ok: false, error: "That request was refused." };
+    console.error("oobx update failed");
+    return { ok: false, error: "The setting was not saved. Try again." };
+  }
 }
 
 export async function subscribeAnnual(): Promise<ActionResult> {

@@ -34,10 +34,10 @@ async function GaragePage() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl tracking-tight md:text-5xl">Your garage</h1>
+          <h1 className="font-heading text-3xl tracking-tight md:text-5xl">Your cars</h1>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
             {garage.vehicles.length === 0
-              ? "Add a car, then record each service, the parts that were changed, and the amount you paid. Licences sit beside that, with a due date and the day they expire."
+              ? "Add a car, then take it to a garage when it needs work. Record the parts that were changed and the amount you paid. Licences sit beside that, with a due date and the day they expire."
               : overdue > 0
                 ? `${overdue} ${overdue === 1 ? "item is" : "items are"} past a due date or already expired.`
                 : garage.attention.length > 0

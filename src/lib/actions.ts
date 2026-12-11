@@ -130,6 +130,53 @@ export async function deleteVehicle(formData: FormData): Promise<ActionResult> {
   return { ...result, redirectTo: "/" };
 }
 
+export async function saveGarage(formData: FormData): Promise<ActionResult> {
+  const gate = await begin();
+  if ("error" in gate) return { ok: false, error: gate.error };
+  const name = parseText(formData.get("name"), "Garage name", 80, true);
+  const area = parseText(formData.get("area"), "Area", 80, false);
+  const phone = parseText(formData.get("phone"), "Phone", 40, false);
+  const notes = parseText(formData.get("notes"), "Notes", 500, false);
+  for (const parsed of [name, area, phone, notes]) {
+    const error = fail(parsed);
+    if (error) return error;
+  }
+  if (!name.ok || !area.ok || !phone.ok || !notes.ok) {
+    return { ok: false, error: "Check the garage and try again." };
+  }
+  const id = randomUUID();
+  try {
+    await sql(
+      `insert into garages (id, owner, name, area, phone, notes) values ($1, $2, $3, $4, $5, $6)`,
+      [id, gate.owner, name.value, area.value, phone.value, notes.value],
+    );
+  } catch {
+    console.error("save garage failed");
+    return { ok: false, error: "The garage could not be saved. Try again." };
+  }
+  const result = saved();
+  return { ...result, redirectTo: `/garages/${id}` };
+}
+
+export async function deleteGarage(formData: FormData): Promise<ActionResult> {
+  const gate = await begin();
+  if ("error" in gate) return { ok: false, error: gate.error };
+  const id = formData.get("id");
+  if (typeof id !== "string" || !isUuid(id)) return { ok: false, error: "That garage is not on your list." };
+  try {
+    const rows = await sql<{ id: string }>(
+      "delete from garages where id = $1 and owner = $2 returning id",
+      [id, gate.owner],
+    );
+    if (rows.length === 0) return { ok: false, error: "That garage is not on your list." };
+  } catch {
+    console.error("delete garage failed");
+    return { ok: false, error: "The garage could not be removed. Try again." };
+  }
+  const result = saved();
+  return { ...result, redirectTo: "/garages" };
+}
+
 export async function saveWork(formData: FormData): Promise<ActionResult> {
   const gate = await begin();
   if ("error" in gate) return { ok: false, error: gate.error };
@@ -144,6 +191,9 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
   const performedOn = parseDateField(formData.get("performedOn"), "Date", true);
   const odometer = parseKm(formData.get("odometerKm"), "Odometer", false);
   const shop = parseText(formData.get("shop"), "Workshop", 120, false);
+  const garageRaw = formData.get("garageId");
+  const garageId = typeof garageRaw === "string" && garageRaw.trim() !== "" ? garageRaw.trim() : null;
+  if (garageId && !isUuid(garageId)) return { ok: false, error: "Choose a garage from your list." };
   const labor = parseMoney(formData.get("labor"), "Labour");
   const paid = parseMoney(formData.get("paid"), "Amount paid");
   const notes = parseText(formData.get("notes"), "Notes", 2000, false);
@@ -199,13 +249,24 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
       );
       if (owned.length === 0) throw new Error("missing-vehicle");
 
+      let shopName = shop.value;
+      if (garageId) {
+        const garage = await query<{ name: string }>(
+          "select name from garages where id = $1 and owner = $2",
+          [garageId, gate.owner],
+        );
+        if (garage.length === 0) throw new Error("missing-garage");
+        shopName = garage[0]?.name ?? shopName;
+      }
+
       const workId = id ?? randomUUID();
       if (id) {
         const updated = await query<{ id: string }>(
           `update services
            set vehicle_id = $1, kind = $2, title = $3, performed_on = $4, odometer_km = $5,
-               shop = $6, labor_kobo = $7, paid_kobo = $8, notes = $9, next_due_on = $10, next_due_km = $11
-           where id = $12 and owner = $13
+               shop = $6, labor_kobo = $7, paid_kobo = $8, notes = $9, next_due_on = $10, next_due_km = $11,
+               garage_id = $12
+           where id = $13 and owner = $14
            returning id`,
           [
             vehicleId.value,
@@ -213,12 +274,13 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
             title.value,
             performedOn.value,
             odometer.value,
-            shop.value,
+            shopName,
             labor.value,
             paidKobo,
             notes.value,
             nextDueOn.value,
             nextDueKm.value,
+            garageId,
             id,
             gate.owner,
           ],
@@ -229,8 +291,8 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
         await query(
           `insert into services (
              id, owner, vehicle_id, kind, title, performed_on, odometer_km, shop,
-             labor_kobo, paid_kobo, notes, next_due_on, next_due_km
-           ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+             labor_kobo, paid_kobo, notes, next_due_on, next_due_km, garage_id
+           ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
           [
             workId,
             gate.owner,
@@ -239,12 +301,13 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
             title.value,
             performedOn.value,
             odometer.value,
-            shop.value,
+            shopName,
             labor.value,
             paidKobo,
             notes.value,
             nextDueOn.value,
             nextDueKm.value,
+            garageId,
           ],
         );
       }
@@ -271,6 +334,9 @@ export async function saveWork(formData: FormData): Promise<ActionResult> {
     }
     if (error instanceof Error && error.message === "missing-work") {
       return { ok: false, error: "That job is not in your log." };
+    }
+    if (error instanceof Error && error.message === "missing-garage") {
+      return { ok: false, error: "That garage is not on your list." };
     }
     console.error("save work failed");
     return { ok: false, error: "The job could not be saved. Try again." };

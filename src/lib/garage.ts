@@ -39,6 +39,7 @@ type ServiceRow = {
   performed_on: unknown;
   odometer_km: unknown;
   shop: string;
+  garage_id: string | null;
   labor_kobo: unknown;
   paid_kobo: unknown;
   notes: string;
@@ -89,7 +90,7 @@ export async function loadGarage(owner: string, today: string, preview: boolean)
       [owner],
     ),
     sql<ServiceRow>(
-      `select id, vehicle_id, kind, title, performed_on, odometer_km, shop,
+      `select id, vehicle_id, kind, title, performed_on, odometer_km, shop, garage_id,
               labor_kobo, paid_kobo, notes, next_due_on, next_due_km
        from services where owner = $1
        order by performed_on desc, created_at desc limit 500`,
@@ -137,6 +138,7 @@ export async function loadGarage(owner: string, today: string, preview: boolean)
       performedOn,
       odometerKm: row.odometer_km == null ? null : asInt(row.odometer_km),
       shop: row.shop,
+      garageId: row.garage_id,
       laborKobo: asInt(row.labor_kobo),
       paidKobo: asInt(row.paid_kobo),
       notes: row.notes,

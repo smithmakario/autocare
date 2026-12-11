@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CarFront, FileBadge, Shield, Wallet } from "lucide-react";
+import { CarFront, FileBadge, Shield, Wallet, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type NavItem = {
   href: string;
   label: string;
-  icon: "garage" | "licences" | "plan" | "admin";
+  icon: "garage" | "garages" | "licences" | "plan" | "admin";
 };
 
 const icons = {
   garage: CarFront,
+  garages: Wrench,
   licences: FileBadge,
   plan: Wallet,
   admin: Shield,

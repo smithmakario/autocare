@@ -114,6 +114,23 @@ export async function insertSample(query: Query, owner: string, today: string): 
     );
   }
 
+  const workshops: Array<[string, string]> = [
+    ["Allen Avenue Motors", "Ikeja"],
+    ["Opebi Brake Works", "Opebi"],
+    ["Adeola Odeku Service", "Victoria Island"],
+  ];
+  for (const [name, area] of workshops) {
+    const id = randomUUID();
+    await query(
+      `insert into garages (id, owner, name, area) values ($1, $2, $3, $4)`,
+      [id, owner, name, area],
+    );
+    await query(
+      `update services set garage_id = $1 where owner = $2 and shop = $3`,
+      [id, owner, name],
+    );
+  }
+
   const parts: Array<[string, string, string, number]> = [
     [oil, "Engine oil 5W-30", "4", kobo(18000)],
     [oil, "Oil filter", "1", kobo(3600)],
