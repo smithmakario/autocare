@@ -42,7 +42,7 @@ export function LicenceBoard({
             aria-selected={filter === id}
             onClick={() => setFilter(id)}
             className={cn(
-              "h-8 rounded-lg px-3 text-sm",
+              "h-11 rounded-lg px-3 text-sm",
               filter === id ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-border",
             )}
           >

@@ -7,7 +7,7 @@ import { assertWriteAllowed, WriteRefused } from "@/lib/csrf";
 import { sql, withTransaction } from "@/lib/db";
 import { todayLagos } from "@/lib/format";
 import { insertSample } from "@/lib/sample";
-import { ownerKey, viewer } from "@/lib/viewer";
+import { readSession } from "@/lib/session";
 import {
   isUuid,
   parseChoice,
@@ -29,8 +29,15 @@ const LICENCE_KINDS = ["registration", "roadworthiness", "insurance", "driver", 
 async function begin(): Promise<{ owner: string } | { error: string }> {
   try {
     await assertWriteAllowed();
-    const identity = await viewer();
-    return { owner: ownerKey(identity) };
+    const session = await readSession();
+    if (session.state === "signed-out") return { error: "Sign in with Cursor to change this garage." };
+    if (session.state === "automated") {
+      return { error: "A signed-in person needs an active year before this garage can change." };
+    }
+    if (!session.access.superAdmin && !session.access.active) {
+      return { error: "Subscribe for ₦1,000 a year to change this garage." };
+    }
+    return { owner: session.access.owner };
   } catch (error) {
     if (error instanceof IdentityError) {
       return { error: "Sign in with Cursor to change this garage." };

@@ -5,14 +5,24 @@ import { IdentityError } from "../../cursor/identity";
 import { todayLagos } from "@/lib/format";
 import { loadGarage } from "@/lib/garage";
 import type { Garage } from "@/lib/models";
-import { ownerKey, viewer } from "@/lib/viewer";
+import { readSession } from "@/lib/session";
+import type { PersonAccess } from "@/lib/billing";
 
-export async function readGarage(): Promise<{ garage: Garage } | { signedOut: true }> {
+export type GarageRead =
+  | { garage: Garage; access: PersonAccess }
+  | { signedOut: true }
+  | { automated: true }
+  | { needsPlan: PersonAccess };
+
+export async function readGarage(): Promise<GarageRead> {
   await io();
   try {
-    const identity = await viewer();
-    const garage = await loadGarage(ownerKey(identity), todayLagos(), identity.stage === "preview");
-    return { garage };
+    const session = await readSession();
+    if (session.state === "signed-out") return { signedOut: true };
+    if (session.state === "automated") return { automated: true };
+    if (!session.access.superAdmin && !session.access.active) return { needsPlan: session.access };
+    const garage = await loadGarage(session.access.owner, todayLagos(), session.access.preview);
+    return { garage, access: session.access };
   } catch (error) {
     if (error instanceof IdentityError) return { signedOut: true };
     throw error;

@@ -15,6 +15,16 @@ export function shiftDate(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Same calendar day one or more years later. 29 Feb lands on 28 Feb when the target year is not a leap year. */
+export function addYears(iso: string, years: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const target = year + years;
+  const leap = target % 4 === 0 && (target % 100 !== 0 || target % 400 === 0);
+  const clamped = month === 2 && day === 29 && !leap ? 28 : day;
+  const date = new Date(Date.UTC(target, month - 1, clamped));
+  return date.toISOString().slice(0, 10);
+}
+
 export function daysUntil(iso: string, today: string): number {
   const target = Date.parse(`${iso}T00:00:00Z`);
   const start = Date.parse(`${today}T00:00:00Z`);

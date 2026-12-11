@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SiteNav } from "@/components/site-nav";
+import { AppNav } from "@/components/app-nav";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -24,31 +24,36 @@ const plex = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Bay Ledger",
   description:
-    "A garage log for servicing, parts changed, what you paid, and the licences that come due.",
+    "A yearly garage log for servicing, parts changed, what you paid, and the licences that come due.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${outfit.variable} ${fraunces.variable} ${plex.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-4 pb-16 sm:px-6">
-          <header className="flex flex-col gap-4 py-6 sm:flex-row sm:items-end sm:justify-between">
-            <Link href="/" className="block">
-              <p className="font-mono text-[0.68rem] tracking-[0.22em] text-muted-foreground uppercase">
+        <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pb-28 md:max-w-5xl md:px-6 md:pb-16">
+          <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-6">
+            <Link href="/" className="min-w-0">
+              <p className="font-mono text-[0.62rem] tracking-[0.18em] text-muted-foreground uppercase">
                 Service bay
               </p>
-              <p className="font-heading text-3xl leading-none tracking-tight">Bay Ledger</p>
+              <p className="truncate font-heading text-xl leading-none tracking-tight md:text-3xl">Bay Ledger</p>
             </Link>
-            <Suspense fallback={<div className="h-10 w-40 rounded-lg bg-muted" />}>
-              <SiteNav />
+            <Suspense fallback={<div className="hidden h-10 w-64 rounded-lg bg-muted md:block" />}>
+              <div className="hidden md:block">
+                <AppNav placement="header" />
+              </div>
             </Suspense>
           </header>
-          <main className="flex-1">{children}</main>
-          <footer className="mt-16 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-            Amounts are in Nigerian naira. Dates and “due soon” use today in Lagos, and a service
-            counts as soon when it is inside 30 days or 1,000 km.
+          <main className="flex-1 pt-4 md:pt-0">{children}</main>
+          <footer className="mt-10 border-t pt-4 text-xs leading-relaxed text-muted-foreground md:mt-16">
+            ₦1,000 a year. Amounts are in Nigerian naira. Dates and “due soon” use today in Lagos, and a
+            service counts as soon when it is inside 30 days or 1,000 km.
           </footer>
         </div>
+        <Suspense fallback={null}>
+          <AppNav placement="bar" />
+        </Suspense>
       </body>
     </html>
   );

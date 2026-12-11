@@ -34,7 +34,7 @@ export function DeleteButton({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-8 text-destructive")}>
+      <DialogTrigger className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-11 text-destructive")}>
         {label}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

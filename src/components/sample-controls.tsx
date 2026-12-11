@@ -38,7 +38,7 @@ export function ClearSampleButton({ redirectHome = false }: { redirectHome?: boo
   const { pending, error, submit } = useSubmit(clearSample);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8")}>
+      <DialogTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-11")}>
         Remove examples
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

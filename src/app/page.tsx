@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { AccessWall } from "@/components/access-wall";
 import { Fallback } from "@/components/fallback";
 import { readGarage } from "@/components/gate";
 import { ClearSampleButton, LoadSampleButton } from "@/components/sample-controls";
-import { SignedOut } from "@/components/signed-out";
 import { Stamp } from "@/components/stamp";
 import { VehicleForm } from "@/components/vehicle-form";
 import { formatDate, formatKm, formatNaira } from "@/lib/format";
@@ -19,7 +19,7 @@ export default function Page() {
 
 async function GaragePage() {
   const result = await readGarage();
-  if ("signedOut" in result) return <SignedOut />;
+  if (!("garage" in result)) return <AccessWall result={result} />;
   const { garage } = result;
   const year = garage.today.slice(0, 4);
   const overdue = garage.attention.filter((item) => item.tone === "overdue").length;
@@ -34,7 +34,7 @@ async function GaragePage() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-4xl tracking-tight sm:text-5xl">Your garage</h1>
+          <h1 className="font-heading text-3xl tracking-tight md:text-5xl">Your garage</h1>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
             {garage.vehicles.length === 0
               ? "Add a car, then record each service, the parts that were changed, and the amount you paid. Licences sit beside that, with a due date and the day they expire."

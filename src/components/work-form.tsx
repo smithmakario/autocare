@@ -91,7 +91,7 @@ export function WorkForm({
       <DialogTrigger
         className={cn(
           buttonVariants({ variant: initial ? "outline" : "default", size: initial ? "sm" : "lg" }),
-          initial ? "h-8" : "h-10 px-3.5",
+          initial ? "h-11" : "h-11 px-3.5",
         )}
       >
         {initial ? "Edit" : "Log work"}

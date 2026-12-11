@@ -2,30 +2,73 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CarFront, FileBadge, Shield, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const links = [
-  { href: "/", label: "Garage", match: (path: string) => path === "/" || path.startsWith("/vehicles") },
-  { href: "/licences", label: "Licences", match: (path: string) => path.startsWith("/licences") },
-];
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: "garage" | "licences" | "plan" | "admin";
+};
 
-export function SiteNav() {
+const icons = {
+  garage: CarFront,
+  licences: FileBadge,
+  plan: Wallet,
+  admin: Shield,
+};
+
+function active(path: string, href: string): boolean {
+  if (href === "/") return path === "/" || path.startsWith("/vehicles");
+  return path === href || path.startsWith(`${href}/`);
+}
+
+export function SiteNav({ items, placement }: { items: NavItem[]; placement: "header" | "bar" }) {
   const path = usePathname();
+  if (placement === "bar") {
+    return (
+      <nav
+        aria-label="Garage"
+        className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card/95 px-1 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      >
+        {items.map((item) => {
+          const Icon = icons[item.icon];
+          const current = active(path, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={current ? "page" : undefined}
+              className={cn(
+                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[0.7rem] font-medium",
+                current ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              <Icon className="size-5" aria-hidden />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
+
   return (
     <nav className="flex gap-1" aria-label="Garage">
-      {links.map((link) => {
-        const active = link.match(path);
+      {items.map((item) => {
+        const current = active(path, item.href);
         return (
           <Link
-            key={link.href}
-            href={link.href}
-            aria-current={active ? "page" : undefined}
+            key={item.href}
+            href={item.href}
+            aria-current={current ? "page" : undefined}
             className={cn(
               "rounded-lg px-3 py-2 text-sm font-medium",
-              active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+              current ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
             )}
           >
-            {link.label}
+            {item.label}
           </Link>
         );
       })}

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
+import { AccessWall } from "@/components/access-wall";
 import { Fallback } from "@/components/fallback";
 import { readGarage } from "@/components/gate";
 import { LicenceBoard } from "@/components/licence-board";
 import { LicenceForm } from "@/components/licence-form";
-import { SignedOut } from "@/components/signed-out";
 import { formatNaira } from "@/lib/format";
 
 export default function Page() {
@@ -16,7 +16,7 @@ export default function Page() {
 
 async function LicencesPage() {
   const result = await readGarage();
-  if ("signedOut" in result) return <SignedOut />;
+  if (!("garage" in result)) return <AccessWall result={result} />;
   const { garage } = result;
   const vehicles = garage.vehicles.map((vehicle) => ({ id: vehicle.id, title: vehicle.title }));
   const attention = garage.licences.filter((licence) => licence.tone === "overdue" || licence.tone === "soon").length;
@@ -30,7 +30,7 @@ async function LicencesPage() {
       ) : null}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-4xl tracking-tight sm:text-5xl">Licences</h1>
+          <h1 className="font-heading text-3xl tracking-tight md:text-5xl">Licences</h1>
           <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
             {garage.licences.length === 0
               ? "Vehicle licences, roadworthiness, insurance, and a driving licence. Each one can carry a due date, the day it expires, and what you paid."

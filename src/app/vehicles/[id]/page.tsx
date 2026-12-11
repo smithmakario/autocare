@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AccessWall } from "@/components/access-wall";
 import { DeleteButton } from "@/components/delete-button";
 import { Fallback } from "@/components/fallback";
 import { readGarage } from "@/components/gate";
 import { LicenceForm } from "@/components/licence-form";
 import { ClearSampleButton } from "@/components/sample-controls";
-import { SignedOut } from "@/components/signed-out";
 import { Stamp } from "@/components/stamp";
 import { VehicleForm } from "@/components/vehicle-form";
 import { WorkForm } from "@/components/work-form";
@@ -27,7 +27,7 @@ async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const result = await readGarage();
-  if ("signedOut" in result) return <SignedOut />;
+  if (!("garage" in result)) return <AccessWall result={result} />;
   const vehicle = result.garage.vehicles.find((item) => item.id === id);
   if (!vehicle) notFound();
   const { garage } = result;
@@ -52,7 +52,7 @@ async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
             {vehicle.attention ? <Stamp tone={vehicle.attention.tone}>{vehicle.attention.stamp}</Stamp> : null}
             {vehicle.sample ? <Stamp tone="undated">Example</Stamp> : null}
           </div>
-          <h1 className="mt-2 font-heading text-4xl tracking-tight sm:text-5xl">{vehicle.title}</h1>
+          <h1 className="mt-2 font-heading text-3xl tracking-tight md:text-5xl">{vehicle.title}</h1>
           <p className="mt-2 text-muted-foreground">
             {vehicle.nickname ? `${vehicle.spec} · ` : ""}
             {formatKm(vehicle.odometerKm)}
