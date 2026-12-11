@@ -512,6 +512,7 @@ export async function clearSample(formData: FormData): Promise<ActionResult> {
     await withTransaction(async (query) => {
       await query("delete from vehicles where owner = $1 and sample = true", [gate.owner]);
       await query("delete from licences where owner = $1 and sample = true", [gate.owner]);
+      await query("update subscribers set examples_off = true where owner = $1", [gate.owner]);
     });
   } catch {
     console.error("clear sample failed");

@@ -77,7 +77,11 @@ export async function loadGarage(owner: string, today: string, preview: boolean)
         "select count(*)::int as count from vehicles where owner = $1",
         [owner],
       );
-      if (Number(count[0]?.count ?? 0) === 0) {
+      const prefs = await query<{ examples_off: boolean }>(
+        "select examples_off from subscribers where owner = $1",
+        [owner],
+      );
+      if (Number(count[0]?.count ?? 0) === 0 && prefs[0]?.examples_off !== true) {
         await insertSample(query, owner, today);
       }
     });
